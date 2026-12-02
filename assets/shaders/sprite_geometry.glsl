@@ -48,7 +48,6 @@ void main() {
     mat4  model         = GS_in[0].modelMatrix;
     float spriteWidth   = GS_in[0].width;
     float spriteHeight  = GS_in[0].height;
-    float texArrayIndex = GS_in[0].texArrayIndex;
 
     // World-space position from the model matrix
     vec3 pos = (model * vec4(0.0, 0.0, 0.0, 1.0)).xyz;

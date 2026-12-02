@@ -2,6 +2,7 @@
 
 #include "../entity/entity.hpp"
 #include "pokemon_common.h"
+#include "pokemon_utils.hpp"
 #include "pokemon_common.hpp"
 #include <array>
 
@@ -13,10 +14,11 @@ class Pokemon : public Entity {
 
 public:
 
-    // NOTE: Pokemon objects are only constructed by Pokemon descriptors, createPokemonFromDesc handles running this constructor
-    // TODO: Maybe pass all this information as a convenient struct?
-    Pokemon(const std::string& spcname, const std::string& name, const int& level, const Stats& stats, const Nature& nature, const std::array<Move, 4>& moveset, const bool& hasHiddenAbility,
-            const std::string& animJsonFilepath, const int& index); // TODO: Add IVs and EVs, level and stats
+    // NOTE: External code should only use the two-param constructor, it will automatically load the spcDataJson and call the main constructor
+    Pokemon(const PokemonDesc& desc, const int& index);
+    // main constructor
+    Pokemon(const PokemonDesc& desc, const json spcDataJson, const int& index);
+
     ~Pokemon();
 
     void loadEntityJSON(const std::string& filepath) override;
@@ -27,6 +29,9 @@ public:
     int m_level;
     Stats m_stats;
     std::string m_name;
+
+    // The HP value in stats is the max HP, this is the Pokemon's actual HP
+    int m_hp;
 
     // status conditions will persist outside of battle
     StatusCondition m_statusCondition;

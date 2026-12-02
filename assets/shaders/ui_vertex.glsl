@@ -3,17 +3,19 @@ layout(binding = 0) uniform Constants {
     mat4 g_viewMatrix; // same view matrix from frame constants
 };
 
-in layout(location = 0) vec2 pos;
-in layout(location = 1) vec2 vs_uv;
-in layout(location = 2) vec4 vs_color;
+layout(location = 0) in vec2 pos;
+layout(location = 1) in vec2 uv;
+layout(location = 2) in vec4 color;
 
-out vec4 color;
-out vec2 uv;
+out VertexData {
+    vec4 color;
+    vec2 uv;
+} VS_out;
 
 void main() {
     gl_Position = g_projMatrix * g_viewMatrix * vec4(pos.xy, 0.0f, 1.0f);
-    color = vs_color;
-    uv = vs_uv;
+    VS_out.color = color;
+    VS_out.uv    = uv;
 }
 
 

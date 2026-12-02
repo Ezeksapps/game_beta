@@ -2,23 +2,20 @@
 #include "../fileio.hpp"
 #include "pokemon_common.h"
 #include "pokemon_common.hpp"
-#include "pokemon_utils.hpp"
 
-Pokemon::Pokemon(const std::string& spcname, const std::string& name, const int& level, const Stats& stats, const Nature& nature, const std::array<Move, 4>& moveset, const bool& hasHiddenAbility,
-                 const std::string& animJsonFilepath, const int& index) : Entity(animJsonFilepath, index) {
+json loadPokemonData(const PokemonDesc& desc) {
+    std::string spcDataFilepath = "assets/data/pokemon/" + desc.spcname + ".json";
+    return json::parse(readJsonAsset(spcDataFilepath.c_str()));
+}
 
-    m_spcname = spcname;
-    m_nature = nature;
-    m_moveset = moveset;
-    m_stats = stats;
-    m_name = name;
-    m_level = level;
+Pokemon::Pokemon(const PokemonDesc& desc, const int& index) : Pokemon(desc, loadPokemonData(desc), index) {}
+Pokemon::Pokemon(const PokemonDesc& desc, const json spcDataJson, const int& index) : Entity(spcDataJson["sprites"], index) {
 
-    // Load species data
+    m_spcname = desc.spcname, m_nature = desc.nature;
+    m_moveset = createMovesetFromIDs(desc.moveset);
+    m_stats = desc.stats, m_name = desc.name, m_level = desc.level, m_hp = desc.hp;
 
-    std::string spcDataFilepath = "assets/data/pokemon/" + spcname + ".json";
-
-    json spcDataJson = json::parse(readJsonAsset(spcDataFilepath.c_str()));
+    /* --- Parse species data --- */
 
     bool isSingleType = !spcDataJson["types"].is_array();
     bool hasSingleAbility = !spcDataJson["abilities"].is_array();

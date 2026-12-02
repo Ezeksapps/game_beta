@@ -9,10 +9,7 @@
 using json = nlohmann::json;
 
 Trainer::Trainer(const std::string& animJsonFilepath, const int& index)
-: Entity(animJsonFilepath, index) {
-
-
-}
+: Entity(animJsonFilepath, index) {}
 
 Trainer::~Trainer() {}
 
@@ -21,13 +18,19 @@ void Trainer::loadTeamJSON(const json& teamJson) {
 
     int counter = 0;
     for (const json& pokemon : teamJson) {
+
+        int hp = pokemon["hp"];
+        Stats stats = parseStatsJson(pokemon["stats"]);
+
         PokemonDesc desc = {
             .spcname          = pokemon["spcname"],
             .name             = pokemon["name"],
             .nature           = strToNature(pokemon["nature"]),
-            .stats            = parseStatsJson(pokemon["stats"]),
+            .stats            = stats,
             .moveset          = pokemon["moveset"],
             .level            = pokemon["level"],
+            // The ternary stops anyone from changing the HP to any value > stats.hp, which is the pokemon's max HP
+            .hp               = (hp <= stats.hp) ? hp : stats.hp,
             .exp              = pokemon["exp"],
             .hasHiddenAbility = pokemon["hasHiddenAbility"]
         };
@@ -52,4 +55,4 @@ void Trainer::loadEntityJSON(const std::string& filepath) {
     loadTeamJSON(team);
 }
 
-std::array<PokemonDesc, 6> Trainer::getTeam() { return m_team; }
+const std::array<PokemonDesc, 6> Trainer::getTeam() { return m_team; }

@@ -75,13 +75,14 @@ public:
 private:
 
     void processTurn();
+    void endTurn();
     int calculateMoveDamage(const Move& move, std::shared_ptr<Pokemon>& user, std::shared_ptr<Pokemon>& target);
 
     void sortActionsByPriority();
     void sortActions(const bool playerUsesMove, const bool& opponentUsesMove);
 
-    void execPlayerAction();
-    void execOpponentAction();
+    bool execPlayerAction();
+    bool execOpponentAction();
 
     BattleState m_state = STATE_NONE;
 

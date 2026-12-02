@@ -18,6 +18,7 @@
                 "speed": 55
             },
             "level": 45,
+            "hp": 55,
             "moveset": [
                 "tackle", "thunder_fang", "charge", "discharge"
             ],
@@ -38,6 +39,7 @@
                 "speed": 55
             },
             "level": 50,
+            "hp": 55,
             "moveset": [
                 "tackle", "quick_attack", "crunch", "torment"
             ],

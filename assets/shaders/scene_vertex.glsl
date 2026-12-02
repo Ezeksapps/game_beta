@@ -4,7 +4,7 @@ uniform Constants {
 };
 
 layout(location = 0) in vec3 pos;
-layout(location = 2) in vec2 in_uv; // NOTE: not handled in this stage, handled in FS
+layout(location = 2) in vec2 in_uv;
 
 out vec2 uv;
 

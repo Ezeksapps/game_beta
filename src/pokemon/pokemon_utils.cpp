@@ -59,18 +59,6 @@ Stats parseStatsJson(const json& json) {
     };
 }
 
-std::shared_ptr<Pokemon> createPokemonFromDesc(const PokemonDesc& desc, const int& index) {
-    /* there is a single JSON database which contains the basic data for all pokemon species
-     * which will be located at assets/data/pokemon/, this is separated out so that there is one JSON file
-     * per species. The correct file for this Pokemon will be loaded from the species name 'spcname'
-     */
-    json pokemonJson = json::parse(readJsonAsset(std::string("assets/data/pokemon/" + desc.spcname + ".json").c_str()));
-
-    std::shared_ptr<Pokemon> pokemon = std::make_shared<Pokemon>(desc.spcname, desc.name, desc.level, desc.stats, desc.nature, createMovesetFromIDs(desc.moveset),
-                                                                 desc.hasHiddenAbility, pokemonJson["sprites"], index);
-    return pokemon;
-}
-
 void parseMoveJsonCommon(Move& move, const json& moveJson) {
     move.type = strToType(moveJson["type"]);
     move.accuracy = moveJson["accuracy"];

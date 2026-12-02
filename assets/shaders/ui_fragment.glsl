@@ -1,10 +1,12 @@
 uniform sampler2D g_texture;
 
-in vec4 color;
-in vec2 uv;
+in VertexData {
+    vec4 color;
+    vec2 uv;
+} FS_in;
 
 out vec4 outColor;
 
 void main() {
-    outColor = color * texture(g_texture, uv);
+    outColor = FS_in.color * texture(g_texture, FS_in.uv);
 }
