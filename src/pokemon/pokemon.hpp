@@ -23,7 +23,7 @@ public:
 
     void loadEntityJSON(const std::string& filepath) override;
 
-    std::array<Move, 4>& getMoveset();
+    const std::array<Move, 4>& getMoveset();
     const SpcData& getSpcData();
 
     int m_level;

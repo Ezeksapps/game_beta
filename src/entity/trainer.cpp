@@ -55,4 +55,4 @@ void Trainer::loadEntityJSON(const std::string& filepath) {
     loadTeamJSON(team);
 }
 
-const std::array<PokemonDesc, 6> Trainer::getTeam() { return m_team; }
+const std::array<PokemonDesc, 6>& Trainer::getTeam() { return m_team; }

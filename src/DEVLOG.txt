@@ -1167,21 +1167,24 @@ This will require resetting the stage to include the new pokemon
 Also, if for example the priority order was player -> opponent, and player KOs opponent, then code must disregard the normal flow,
 destroy the text display and immediately run endTurn();
 
-CHECK: For some reason, after adding the else blocks to handle fainting, battle manager no longer initialises
+_ZN13BattleManager10setupMovesEv
 
-                Stack trace of thread 14059:
-                #0  0x00007f018cf820e0 __memcpy_avx_unaligned_erms (libc.so.6 + 0x1820e0)
-                #1  0x000000000043a6c2 _Z15loadPokemonDataB5cxx11RK11PokemonDesc (game + 0x3a6c2)
-                #2  0x000000000043a849 _ZN7PokemonC2ERK11PokemonDescRKi (game + 0x3a849)
-                #3  0x000000000040fbe3 _Z18triggerBattleStartv (game + 0xfbe3)
-                #4  0x000000000042846f _Z12triggerEventRK9GameEvent (game + 0x2846f)
-                #5  0x000000000045489e advanceText (game + 0x5489e)
-                #6  0x0000000000411c46 _Z11handleInput7GameCmd (game + 0x11c46)
-                #7  0x0000000000411de4 _ZNSt17_Function_handlerIFv7GameCmdEPS1_E9_M_invokeERKSt9_Any_dataOS0_ (game + 0x11de4)
-                #8  0x0000000000434856 _Z11processCmdsSt8functionIFv7GameCmdEE (game + 0x34856)
-                #9  0x0000000000411c9d _Z10gameUpdatev (game + 0x11c9d)
-                #10 0x0000000000437f9d _Z8mainLoopv (game + 0x37f9d)
-                #11 0x0000000000438b31 main (game + 0x38b31)
-                #12 0x00007f018ce2b53e __libc_start_call_main (libc.so.6 + 0x2b53e)
-                #13 0x00007f018ce2b66b __libc_start_main@@GLIBC_2.34 (libc.so.6 + 0x2b66b)
-                #14 0x000000000040b105 _start (game + 0xb105)
+setup moves causes a crash the second time a move is attempted??
+
+FIRST MOVE \\
+BattleManager: 0x3a413bf0
+Player Pokemon pointer: 0x3a381120
+Opponent HP after use of move: 35/55
+Player HP after use of move: 30/55
+
+SECOND \\
+BattleManager: 0
+Segmentation fault         (core dumped) ./build/game
+
+BattleManager got invalidated?
+Only way this could happen is if the pointer given to the UI system became invalid or overwritten somehow
+
+void prepareMoveSelector(void* _this, int index) {
+    static_cast<BattleManager*>(_this)->setupMoves();
+}
+

@@ -16,7 +16,7 @@ public:
     // used by the save read system to init the player's team, since player has no entity JSON
     void loadTeamJSON(const json& teamJson);
 
-    const std::array<PokemonDesc, 6> getTeam();
+    const std::array<PokemonDesc, 6>& getTeam();
 
 private:
 

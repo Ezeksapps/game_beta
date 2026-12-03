@@ -55,6 +55,6 @@ void Pokemon::loadEntityJSON(const std::string& filepath) {
 
 Pokemon::~Pokemon() {}
 
-std::array<Move, 4>& Pokemon::getMoveset() { return m_moveset; }
+const std::array<Move, 4>& Pokemon::getMoveset() { return m_moveset; }
 
 const SpcData& Pokemon::getSpcData() { return m_spcData; }

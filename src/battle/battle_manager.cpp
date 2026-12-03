@@ -56,7 +56,7 @@ void BattleManager::prepareStage(std::shared_ptr<Pokemon> playerPkmn, std::share
 
 void BattleManager::setupMoves() {
 
-    const std::array<Move, 4>& moveset = m_playerPkmn->getMoveset();
+    const std::array<Move, 4>& moveset = m_playerPkmn->getMoveset(); // <<<<< Crashes with seg fault when attempting to use move for a second time
 
     for (int i = 0; i < moveset.size(); ++i) {
         m_movesetUI[i] = (MoveC) {
@@ -211,83 +211,53 @@ void BattleManager::sortActions(const bool playerUsesMove, const bool& opponentU
     }
 }
 
-// NEXT TODO: Make UI components and apply damage visually
-
 bool BattleManager::execPlayerAction() {
+
+    bool opponentHasFainted = false;
+
     switch (m_turn.playerAction.type) {
-        case ACTION_TYPE_USE_MOVE:
+        case ACTION_TYPE_USE_MOVE: {
+            int damage = calculateMoveDamage(m_opponentPkmn->getMoveset()[m_turn.playerAction.index], m_playerPkmn, m_opponentPkmn);
+            if ((m_opponentPkmn->m_hp - damage) > 0) m_opponentPkmn->m_hp -= damage;
+            else { m_opponentPkmn->m_hp = 0; opponentHasFainted = true; }
 
-            int damage = calculateMoveDamage(m_playerPkmn->getMoveset()[m_turn.opponentAction.index], m_playerPkmn, m_opponentPkmn);
-            if ((m_opponentPkmn->m_hp - damage) > 0) {
-                m_opponentPkmn->m_hp -= damage;
+            std::cout << "Opponent HP after use of move: " << m_opponentPkmn->m_hp << "/" << m_opponentPkmn->m_stats.hp << "\n";
 
-
-                std::cout << "Opponent HP after use of move: " << m_opponentPkmn->m_hp << "/" << m_opponentPkmn->m_stats.hp << "\n";
-
-                // inform player that they have used a move
-                setSourceStringf(battleStrings.at(STR_PLAYER_USE_MOVE),
-                                 std::vector<std::string>{m_playerPkmn->getMoveset()[m_turn.playerAction.index].name});
-            }
-            else {
-                m_opponentPkmn->m_hp = 0;
-
-                // inform player that they have used a move
-                setSourceStringf(battleStrings.at(STR_PLAYER_USE_MOVE),
-                                 std::vector<std::string>{m_playerPkmn->getMoveset()[m_turn.playerAction.index].name});
-
-                // override original callback flow
-                /*(setOnStringEndCallback([this]() {
-                    pushToStack(textDisplay1);
-                    setSourceString(battleStrings.at(STR_OPPONENT_FAINT));
-                    setOnStringEndCallback([this]() {
-                        this->prepareStage(m_playerPkmn, std::make_shared<Pokemon>(m_opponent->getTeam()[1], 0));
-                        this->endTurn();
-                        return false;
-                    });
-                });*/
-            }
-            return true;
-            // TODO: Make exhaustive
+            // inform player that they have used a move
+            setSourceStringf(battleStrings.at(STR_PLAYER_USE_MOVE),
+                             std::vector<std::string>{m_playerPkmn->getMoveset()[m_turn.playerAction.index].name});
+        }
+        break;
+        // TODO: Make exhaustive
     }
 
+    return opponentHasFainted;
+
+    // also decr PP
 }
 
 bool BattleManager::execOpponentAction() {
-    switch (m_turn.playerAction.type) {
-        case ACTION_TYPE_USE_MOVE:
+    bool playerHasFainted = false;
 
+    switch (m_turn.opponentAction.type) {
+        case ACTION_TYPE_USE_MOVE: { // Brace can apprently be used to get rid of inabiity to have local vars in case labels
             int damage = calculateMoveDamage(m_opponentPkmn->getMoveset()[m_turn.opponentAction.index], m_opponentPkmn, m_playerPkmn);
-            if ((m_playerPkmn->m_hp - damage) > 0) {
-                m_playerPkmn->m_hp -= damage;
+            if ((m_playerPkmn->m_hp - damage) > 0) m_playerPkmn->m_hp -= damage;
+            else { m_playerPkmn->m_hp = 0; playerHasFainted = true; }
 
-                std::cout << "Player HP after use of move: " << m_playerPkmn->m_hp << "/" << m_playerPkmn->m_stats.hp << "\n";
+            std::cout << "Player HP after use of move: " << m_playerPkmn->m_hp << "/" << m_playerPkmn->m_stats.hp << "\n";
 
-                // inform player that opponent has used a move
-                setSourceStringf(battleStrings.at(STR_OPPONENT_USE_MOVE),
-                                 std::vector<std::string>{m_opponentPkmn->getMoveset()[m_turn.opponentAction.index].name});
-            }
-            else {
-                m_playerPkmn->m_hp = 0;
-
-                // inform player that opponent has used a move
-                setSourceStringf(battleStrings.at(STR_OPPONENT_USE_MOVE),
-                                 std::vector<std::string>{m_opponentPkmn->getMoveset()[m_turn.opponentAction.index].name});
-
-                // override original callback flow
-                /*setOnStringEndCallback([this]() {
-                    pushToStack(textDisplay1);
-                    setSourceString(battleStrings.at(STR_PLAYER_FAINT));
-                    setOnStringEndCallback([this]() {
-                        // NOTE: That array index CANNOT remain as 1, this needs more complex handling!
-                        this->prepareStage(std::make_shared<Pokemon>(m_player->getTeam()[1], 0), m_opponentPkmn);
-                        this->endTurn();
-                    });
-                });*/
-            }
-
-            break;
-            // TODO: Make exhaustive
+            // inform player that opponent has used a move
+            setSourceStringf(battleStrings.at(STR_OPPONENT_USE_MOVE),
+                             std::vector<std::string>{m_opponentPkmn->getMoveset()[m_turn.opponentAction.index].name});
+        }
+        break;
+        // TODO: Make exhaustive
     }
+
+    return playerHasFainted;
+
+    // also decr PP
 }
 
 void BattleManager::processTurn() {
@@ -302,22 +272,56 @@ void BattleManager::processTurn() {
 
     pushToStack(textDisplay1); // prepare the text display for action info
 
+    bool faints = false;
+
     switch (m_turn.priority) {
         case PRIORITISE_PLAYER:
-            execPlayerAction();
-            setOnStringEndCallback([this]() {
-                pushToStack(textDisplay1); // NOTE: OP_END_STRING will destroy the current window, so re-push the text display
+            faints = execPlayerAction();
+
+            if (faints) setOnStringEndCallback([this]() {
+
+                // inform of faint
+                pushToStack(textDisplay1);
+                setSourceString(battleStrings.at(STR_OPPONENT_FAINT));
+
+                // re-prepare stage
+
+                setOnStringEndCallback([this]() {
+                    // NOTE: That array index CANNOT remain as 1, this needs more complex handling!
+                    this->prepareStage(m_playerPkmn, std::make_shared<Pokemon>(m_opponent->getTeam()[1], 0));
+                    this->endTurn();
+                });
+            });
+            else setOnStringEndCallback([this]() {
+                pushToStack(textDisplay1);
                 this->execOpponentAction();
                 setOnStringEndCallback([this]() { this->endTurn(); });
             });
+
             break;
         case PRIORITISE_OPPONENT:
-            execOpponentAction();
-            setOnStringEndCallback([this]() {
-                pushToStack(textDisplay1); // NOTE: OP_END_STRING will destroy the current window, so re-push the text display
+            faints = execOpponentAction();
+
+            if (faints) setOnStringEndCallback([this]() {
+
+                // inform of faint
+                pushToStack(textDisplay1);
+                setSourceString(battleStrings.at(STR_PLAYER_FAINT));
+
+                // re-prepare stage
+
+                setOnStringEndCallback([this]() {
+                    // NOTE: That array index CANNOT remain as 1, this needs more complex handling!
+                    this->prepareStage(std::make_shared<Pokemon>(m_player->getTeam()[1], 0), m_opponentPkmn);
+                    this->endTurn();
+                });
+            });
+            else setOnStringEndCallback([this]() {
+                pushToStack(textDisplay1);
                 this->execPlayerAction();
                 setOnStringEndCallback([this]() { this->endTurn(); });
             });
+
             break;
         case PRIORITISE_NONE:
             throw std::runtime_error("Action sorting has failed and turn processing cannot continue");
